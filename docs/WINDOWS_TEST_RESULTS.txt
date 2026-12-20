@@ -1,0 +1,13 @@
+********* Start testing of TimerTests *********
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 15.1.0), windows 10
+PASS   : TimerTests::initTestCase()
+PASS   : TimerTests::lifecycle()
+PASS   : TimerTests::warningsAndOvertime()
+PASS   : TimerTests::extendRearmsWarning()
+PASS   : TimerTests::rejectInvalidCommands()
+PASS   : TimerTests::persistence()
+PASS   : TimerTests::serialFraming()
+PASS   : TimerTests::wireBudget()
+PASS   : TimerTests::cleanupTestCase()
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 12ms
+********* Finished testing of TimerTests *********

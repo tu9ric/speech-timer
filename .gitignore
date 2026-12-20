@@ -1,0 +1,12 @@
+build*/
+assets/stm_driver.exe
+assets/cp210x/
+*.user
+release/
+
+.env
+*.pem
+*.key
+__pycache__/
+*.pyc
+*.sqlite3*

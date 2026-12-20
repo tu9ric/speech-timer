@@ -1,0 +1,9 @@
+********* Start testing of AppearanceTests *********
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 15.1.0), windows 10
+PASS   : AppearanceTests::initTestCase()
+PASS   : AppearanceTests::fixedLightPalette()
+PASS   : AppearanceTests::layoutControlsAndAssets()
+PASS   : AppearanceTests::renderStates()
+PASS   : AppearanceTests::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 2058ms
+********* Finished testing of AppearanceTests *********
