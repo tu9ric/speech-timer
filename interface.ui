@@ -711,10 +711,10 @@
        <item>
         <widget class="QPushButton" name="Drivers">
          <property name="text">
-          <string>Установить драйвер</string>
+          <string>Драйверы</string>
          </property>
          <property name="toolTip">
-          <string>Установить оба драйвера: STM32 и Silicon Labs CP210x (Windows x64)</string>
+          <string>Информация о драйверах STM32 и Silicon Labs CP210x</string>
          </property>
         </widget>
        </item>

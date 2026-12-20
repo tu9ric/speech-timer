@@ -42,18 +42,8 @@ private slots:
         QTest::qWait(50);
         QVERIFY(!window.findChild<QLabel*>("SchoolLogo")->pixmap().isNull());
         QVERIFY(QFontDatabase::families().contains("Inter"));
-        QFile installer(":/timer/assets/stm_driver.exe");
-        if (installer.exists()) {
-        QVERIFY(installer.open(QIODevice::ReadOnly));
-        QCOMPARE(installer.read(2),QByteArray("MZ"));
-        for (const auto &name : {"silabser.inf","silabser.cat","x64/silabser.sys"}) {
-            QFile driver(":/timer/assets/cp210x/" + QString(name));
-            QVERIFY(driver.open(QIODevice::ReadOnly)); QVERIFY(driver.size()>1000);
-        }
-        } else {
-            QVERIFY(!QFile::exists(":/timer/assets/cp210x/x64/silabser.sys"));
-            QVERIFY(window.findChild<QPushButton*>("Drivers"));
-        }
+        QVERIFY(!QFile::exists(":/timer/assets/stm_driver.exe"));
+        QVERIFY(!QFile::exists(":/timer/assets/cp210x/x64/silabser.sys"));
         auto *baud=window.findChild<QComboBox*>("Bitrate");
         QVERIFY(baud); QCOMPARE(baud->currentText(),QString::number(Serial::BaudRate));
         baud->setCurrentText("115200");

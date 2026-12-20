@@ -3,7 +3,6 @@
 #include <QMainWindow>
 #include <QJsonObject>
 #include <QTimer>
-#include <QTemporaryDir>
 #include <memory>
 #include "serial.h"
 #include "logs.h"
@@ -54,8 +53,5 @@ private:
     QTimer transmitTimer;
     QDialog *journalWindow = nullptr;
     bool compact = false;
-    QTimer driverPoll;
-    quintptr driverProcess = 0;
-    std::unique_ptr<QTemporaryDir> driverDirectory;
 };
 #endif

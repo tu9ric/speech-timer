@@ -1,5 +1,3 @@
-#include <QMessageBox>
-#include <QFile>
 #include "interface.h"
 #include "timerformat.h"
 #include "portselection.h"
@@ -144,12 +142,6 @@ Interface::Interface(QWidget *parent) : QMainWindow(parent), ui(new Ui::Interfac
 Interface::~Interface() {
     logger->observe(timer->snapshot());
     logger->finish();
-#ifdef Q_OS_WIN
-    if(driverProcess) {
-        CloseHandle(reinterpret_cast<HANDLE>(driverProcess));
-        if(driverDirectory)driverDirectory->setAutoRemove(false);
-    }
-#endif
     delete ui;
 }
 void Interface::loadAvailablePorts() {
@@ -359,66 +351,8 @@ bool Interface::event(QEvent *event){
 }
 
 void Interface::on_Drivers_clicked() {
-    if (!QFile::exists(":/timer/assets/stm_driver.exe")) { QMessageBox::information(this, tr("Драйверы"), tr("Установите драйверы STM32 и CP210x с сайтов производителей.")); return; }
-#ifndef Q_OS_WIN
-    QMessageBox::information(this,"Драйвер STM32","Встроенный установщик предназначен для Windows.");
-#else
-    if(GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"wine_get_version")) {
-        QMessageBox::information(this,"Драйвер STM32","Устанавливайте драйвер в настоящей Windows. Wine не устанавливает аппаратные драйверы STM32.");
-        return;
-    }
-    if(driverProcess)return;
-    driverDirectory=std::make_unique<QTemporaryDir>(QDir::tempPath()+"/SpeechTimer-driver-XXXXXX");
-    if(!driverDirectory->isValid()) { driverDirectory.reset(); return; }
-    const QStringList files{"stm_driver.exe", "cp210x/silabser.inf", "cp210x/silabser.cat", "cp210x/x64/silabser.sys", "install-drivers.cmd"};
-    for (const auto &name : files) {
-        QFile resource(":/timer/assets/" + name);
-        const QString path=driverDirectory->filePath(name);
-        QDir().mkpath(QFileInfo(path).absolutePath());
-        QSaveFile target(path);
-        if (!resource.open(QIODevice::ReadOnly)) {
-            QMessageBox::warning(this,"Драйверы","Не удалось извлечь пакет драйверов."); driverDirectory.reset(); return;
-        }
-        const auto bytes=resource.readAll();
-        if(!target.open(QIODevice::WriteOnly) || target.write(bytes)!=bytes.size() || !target.commit()) {
-            QMessageBox::warning(this,"Драйверы","Не удалось сохранить пакет драйверов."); driverDirectory.reset(); return;
-        }
-    }
-    // Use the system directory rather than relying on PATH or the Windows drive letter.
-    wchar_t systemDirectory[MAX_PATH]{};
-    if (!GetSystemDirectoryW(systemDirectory,MAX_PATH)) { driverDirectory.reset(); return; }
-    const std::wstring command=std::wstring(systemDirectory)+L"\\cmd.exe";
-    const std::wstring parameters=("/d /s /c \"\"" + QDir::toNativeSeparators(driverDirectory->filePath("install-drivers.cmd")) + "\"\"").toStdWString();
-    const std::wstring directory=QDir::toNativeSeparators(driverDirectory->path()).toStdWString();
-    SHELLEXECUTEINFOW info{};info.cbSize=sizeof(info);
-    info.fMask=SEE_MASK_NOCLOSEPROCESS;info.hwnd=reinterpret_cast<HWND>(winId());
-    info.lpVerb=L"runas";info.lpFile=command.c_str();info.lpParameters=parameters.c_str();info.lpDirectory=directory.c_str();info.nShow=SW_SHOWNORMAL;
-    if(!ShellExecuteExW(&info)) {
-        const DWORD error=GetLastError();
-        if(error==ERROR_CANCELLED)ui->statusbar->showMessage("Установка отменена пользователем",5000);
-        else QMessageBox::warning(this,"Драйвер STM32",QString("Не удалось запустить установщик. Код Windows: %1").arg(error));
-        driverDirectory.reset();return;
-    }
-    driverProcess=reinterpret_cast<quintptr>(info.hProcess);
-    ui->Drivers->setEnabled(false);ui->Drivers->setText("Установка…");
-    driverPoll.setInterval(500);
-    driverPoll.disconnect(this);
-    connect(&driverPoll,&QTimer::timeout,this,[this]{
-        DWORD result=0;
-        if(!GetExitCodeProcess(reinterpret_cast<HANDLE>(driverProcess),&result)) {
-            result=GetLastError();
-        } else if(result==STILL_ACTIVE)return;
-        driverPoll.stop();CloseHandle(reinterpret_cast<HANDLE>(driverProcess));driverProcess=0;
-        QFile results(driverDirectory->filePath("driver-results.txt"));
-        QString summary;
-        if (results.open(QIODevice::ReadOnly)) summary=QString::fromUtf8(results.readAll());
-        results.close();
-        if (summary.isEmpty() && result==0) result=1;
-        driverDirectory.reset();ui->Drivers->setEnabled(true);ui->Drivers->setText("Установить драйвер");
-        loadAvailablePorts();
-        if(result==0 || result==3010)QMessageBox::information(this,"Драйвер STM32",result==3010 ? "Установщик завершён. Windows требуется перезагрузка." : "Оба установщика завершены. Подключите плату и нажмите «Авто».");
-        else QMessageBox::warning(this,"Драйвер STM32",QString("Установка завершилась с ошибкой %1.\n%2").arg(result).arg(summary));
-    });
-    driverPoll.start();
-#endif
+    QMessageBox::information(
+        this, tr("Драйверы"),
+        tr("Установите драйвер STM32 или CP210x с сайта производителя платы. "
+           "После подключения устройства обновите список COM-портов."));
 }
